@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabCer UFCA — Controle de Empréstimos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --clay:#C4703A;--clay-light:#E8956A;--clay-dark:#8B4A22;
+    --cream:#F5EFE6;--cream-dark:#EAE0D0;--earth:#2C1F14;
+    --earth-mid:#4A3424;--sand:#D4B896;--white:#FDFAF6;
+    --green:#3D6B4F;--green-light:#E8F4ED;
+    --red:#B33A3A;--red-light:#FDEAEA;
+    --amber:#C47F17;--amber-light:#FEF6E4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--earth);min-height:100vh;}
+
+  header{background:var(--earth);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:72px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(44,31,20,.3);}
+  .logo-area{display:flex;align-items:center;gap:14px;}
+  .logo-icon{width:42px;height:42px;background:var(--clay);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+  .logo-title{font-family:'DM Serif Display',serif;color:var(--cream);font-size:1.05rem;line-height:1.2;}
+  .logo-sub{color:var(--sand);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;}
+  nav{display:flex;gap:6px;align-items:center;}
+  nav button{background:transparent;border:none;color:var(--sand);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;padding:8px 16px;border-radius:6px;cursor:pointer;transition:all .2s;}
+  nav button:hover,nav button.active{background:rgba(196,112,58,.2);color:var(--clay-light);}
+  nav button.admin-btn{background:var(--clay);color:white;margin-left:8px;}
+  nav button.admin-btn:hover{background:var(--clay-dark);color:white;}
+  .logout-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--sand);padding:7px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;}
+
+  .page{display:none;} .page.active{display:block;}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--earth) 0%,var(--earth-mid) 60%,var(--clay-dark) 100%);padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(196,112,58,.15) 0%,transparent 60%);}
+  .hero-tag{display:inline-block;background:rgba(196,112,58,.25);border:1px solid rgba(196,112,58,.4);color:var(--clay-light);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:6px 16px;border-radius:100px;margin-bottom:1.5rem;}
+  .hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,5vw,3.5rem);color:var(--cream);line-height:1.15;margin-bottom:1rem;position:relative;}
+  .hero h1 em{font-style:italic;color:var(--clay-light);}
+  .hero p{color:var(--sand);font-size:1rem;max-width:520px;margin:0 auto 2.5rem;line-height:1.7;font-weight:300;}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{background:var(--clay);color:white;border:none;padding:14px 28px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-primary:hover{background:var(--clay-dark);transform:translateY(-1px);}
+  .btn-secondary{background:rgba(255,255,255,.08);color:var(--cream);border:1px solid rgba(255,255,255,.2);padding:14px 28px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;}
+
+  .info-section{max-width:900px;margin:-2rem auto 0;padding:0 2rem 4rem;position:relative;z-index:2;}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:3rem;}
+  .info-card{background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(44,31,20,.08);border:1px solid var(--cream-dark);transition:transform .2s,box-shadow .2s;}
+  .info-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(44,31,20,.12);}
+  .info-card-icon{font-size:1.8rem;margin-bottom:.8rem;}
+  .info-card h3{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--clay-dark);margin-bottom:.3rem;}
+  .info-card p{font-size:.85rem;color:var(--earth-mid);line-height:1.5;}
+  .info-card .role{font-size:.72rem;color:var(--clay);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;}
+  .section-title{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--earth);margin-bottom:.4rem;}
+  .section-sub{color:var(--clay);font-size:.85rem;font-weight:500;margin-bottom:2rem;letter-spacing:.04em;}
+
+  /* FORM */
+  .form-page{max-width:680px;margin:0 auto;padding:3rem 2rem 4rem;}
+  .form-card{background:var(--white);border-radius:20px;padding:2.5rem;box-shadow:0 6px 30px rgba(44,31,20,.1);border:1px solid var(--cream-dark);}
+  .form-header{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--cream-dark);}
+  .form-header h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--earth);margin-bottom:.4rem;}
+  .form-header p{font-size:.85rem;color:#7A6050;}
+  .form-group{margin-bottom:1.4rem;}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--earth-mid);margin-bottom:.5rem;letter-spacing:.03em;text-transform:uppercase;}
+  input,select,textarea{width:100%;padding:12px 16px;border:1.5px solid var(--cream-dark);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--earth);background:var(--cream);transition:border-color .2s,box-shadow .2s;outline:none;}
+  input:focus,select:focus,textarea:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(196,112,58,.15);background:var(--white);}
+  textarea{resize:vertical;min-height:90px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .submit-btn{width:100%;background:var(--clay);color:white;border:none;padding:15px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.5rem;}
+  .submit-btn:hover{background:var(--clay-dark);transform:translateY(-1px);}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .success-msg{display:none;background:var(--green-light);border:1px solid #3D6B4F;border-radius:10px;padding:16px 20px;color:var(--green);font-weight:500;font-size:.9rem;margin-top:1rem;text-align:center;}
+
+  /* ADMIN */
+  .admin-page{max-width:1100px;margin:0 auto;padding:3rem 2rem 4rem;}
+  .admin-login{max-width:420px;margin:0 auto;background:var(--white);border-radius:20px;padding:2.5rem;box-shadow:0 6px 30px rgba(44,31,20,.1);border:1px solid var(--cream-dark);}
+  .admin-login h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.3rem;}
+  .admin-login p{font-size:.85rem;color:#7A6050;margin-bottom:2rem;}
+
+  .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:2rem;}
+  .stat-card{background:var(--white);border-radius:14px;padding:1.2rem 1.5rem;border:1px solid var(--cream-dark);box-shadow:0 2px 10px rgba(44,31,20,.06);}
+  .stat-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:#7A6050;margin-bottom:.4rem;}
+  .stat-value{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--earth);line-height:1;}
+  .stat-card.overdue .stat-value{color:var(--red);}
+  .stat-card.active-stat .stat-value{color:var(--clay);}
+  .stat-card.ok .stat-value{color:var(--green);}
+
+  .table-wrap{background:var(--white);border-radius:16px;border:1px solid var(--cream-dark);overflow:hidden;box-shadow:0 2px 14px rgba(44,31,20,.07);}
+  .table-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--cream-dark);display:flex;justify-content:space-between;align-items:center;background:var(--cream);}
+  .table-header h3{font-family:'DM Serif Display',serif;font-size:1.1rem;}
+  .filter-tabs{display:flex;gap:6px;}
+  .filter-tab{padding:6px 14px;border-radius:100px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;background:transparent;color:#7A6050;transition:all .2s;}
+  .filter-tab.active,.filter-tab:hover{background:var(--clay);color:white;}
+  table{width:100%;border-collapse:collapse;font-size:.875rem;}
+  thead th{text-align:left;padding:12px 16px;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#7A6050;background:var(--cream-dark);}
+  tbody tr{border-bottom:1px solid var(--cream-dark);transition:background .15s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--cream);}
+  tbody td{padding:13px 16px;color:var(--earth);vertical-align:middle;}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.04em;}
+  .badge-ok{background:var(--green-light);color:var(--green);}
+  .badge-late{background:var(--red-light);color:var(--red);}
+  .badge-renewed{background:var(--amber-light);color:var(--amber);}
+  .row-late{background:rgba(179,58,58,.04);}
+  .row-late:hover{background:rgba(179,58,58,.08)!important;}
+  .action-btn{background:none;border:1px solid var(--cream-dark);border-radius:6px;padding:5px 10px;font-size:.75rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:500;color:var(--earth-mid);margin-right:4px;}
+  .action-btn:hover{border-color:var(--clay);color:var(--clay);}
+  .action-btn.return-btn{border-color:var(--green);color:var(--green);}
+  .action-btn.return-btn:hover{background:var(--green);color:white;}
+  .action-btn.renew-btn:hover{background:var(--amber);color:white;border-color:var(--amber);}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(44,31,20,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--white);border-radius:20px;padding:2rem;width:90%;max-width:440px;box-shadow:0 20px 60px rgba(44,31,20,.25);animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal h3{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:.3rem;}
+  .modal p{font-size:.85rem;color:#7A6050;margin-bottom:1.5rem;}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;}
+  .btn-cancel{background:none;border:1px solid var(--cream-dark);padding:10px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--earth-mid);}
+  .btn-confirm{background:var(--clay);color:white;border:none;padding:10px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.875rem;font-weight:600;}
+  .btn-confirm.green{background:var(--green);}
+
+  footer{background:var(--earth);color:var(--sand);text-align:center;padding:2rem;font-size:.8rem;line-height:1.7;}
+  footer strong{color:var(--clay-light);}
+
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--earth);color:var(--cream);padding:14px 20px;border-radius:12px;font-size:.875rem;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;box-shadow:0 8px 30px rgba(0,0,0,.3);border-left:4px solid var(--clay);max-width:340px;}
+  .toast.show{transform:translateY(0);opacity:1;}
+
+  .loading-row td{text-align:center;padding:2rem;color:#9A8070;}
+  .empty-state{text-align:center;padding:3rem 1rem;color:#9A8070;}
+  .empty-state .empty-icon{font-size:3rem;margin-bottom:1rem;}
+
+  @media(max-width:600px){.form-row{grid-template-columns:1fr;}.filter-tabs{display:none;}header{padding:0 1rem;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">🏺</div>
+    <div style="display:flex;flex-direction:column">
+      <span class="logo-title">LabCer · UFCA</span>
+      <span class="logo-sub">Laboratório de Materiais Cerâmicos</span>
+    </div>
+  </div>
+  <nav>
+    <button onclick="showPage('home')" id="nav-home" class="active">Início</button>
+    <button onclick="showPage('solicitar')" id="nav-solicitar">Solicitar</button>
+    <button onclick="showPage('admin')" id="nav-admin" class="admin-btn">⚙ Admin</button>
+    <button id="logout-btn" class="logout-btn" style="display:none" onclick="doLogout()">Sair</button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <span class="hero-tag">Engenharia de Materiais — UFCA</span>
+    <h1>Laboratório de<br><em>Materiais Cerâmicos</em></h1>
+    <p>Sistema de controle de empréstimo de equipamentos e materiais laboratoriais. Solicite, acompanhe e devolva com facilidade.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('solicitar')">Solicitar Empréstimo</button>
+      <button class="btn-secondary" onclick="document.getElementById('sobre').scrollIntoView({behavior:'smooth'})">Saiba mais</button>
+    </div>
+  </div>
+  <div class="info-section" id="sobre">
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">👩‍🔬</div>
+        <div class="role">Coordenadora</div>
+        <h3>Profa. Ana Cândida de Almeida Prado</h3>
+        <p>Responsável pela coordenação do Laboratório de Materiais Cerâmicos.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">🔬</div>
+        <div class="role">Técnica Responsável</div>
+        <h3>Larissa Karollyne Maia</h3>
+        <p>Responsável pelo controle técnico e operacional dos materiais e equipamentos.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">📋</div>
+        <div class="role">Como funciona</div>
+        <h3>Empréstimo Simples</h3>
+        <p>Preencha o formulário com seus dados, o material desejado e as datas. Retire no laboratório e devolva no prazo combinado.</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <h2 class="section-title">Materiais disponíveis</h2>
+      <p class="section-sub">Exemplos de itens que podem ser solicitados</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">📏</div><p style="font-size:.85rem;font-weight:600">Paquímetro</p></div>
+      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🧪</div><p style="font-size:.85rem;font-weight:600">Pipeta</p></div>
+      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">⚗️</div><p style="font-size:.85rem;font-weight:600">Béquer</p></div>
+      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🔭</div><p style="font-size:.85rem;font-weight:600">Lâmina</p></div>
+      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🧰</div><p style="font-size:.85rem;font-weight:600">Outros equipamentos</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOLICITAR -->
+<div id="page-solicitar" class="page">
+  <div class="form-page">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Solicitar Empréstimo</h2>
+        <p>Preencha os campos abaixo. Retire o material diretamente no laboratório.</p>
+      </div>
+      <div class="form-group">
+        <label>Nome completo *</label>
+        <input type="text" id="f-nome" placeholder="Ex: João da Silva">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="f-tel" placeholder="(88) 99999-0000">
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select id="f-categoria">
+            <option value="">Selecione...</option>
+            <option>Aluno de graduação</option>
+            <option>Aluno de pós-graduação</option>
+            <option>Professor</option>
+            <option>Técnico/Servidor</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Material solicitado *</label>
+        <input type="text" id="f-material" placeholder="Ex: Paquímetro digital (1 unidade)">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data de retirada *</label>
+          <input type="date" id="f-retirada">
+        </div>
+        <div class="form-group">
+          <label>Data prevista de devolução *</label>
+          <input type="date" id="f-devolucao">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observações (opcional)</label>
+        <textarea id="f-obs" placeholder="Finalidade do uso, condições especiais, etc."></textarea>
+      </div>
+      <button class="submit-btn" id="submit-btn" onclick="submitForm()">Enviar Solicitação</button>
+      <div class="success-msg" id="success-msg">✅ Solicitação registrada! Compareça ao laboratório na data de retirada.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="admin-page">
+    <div id="admin-login-area">
+      <div class="admin-login">
+        <h2>Área Administrativa</h2>
+        <p>Acesso restrito ao responsável pelo controle de empréstimos.</p>
+        <div class="form-group">
+          <label>Usuário</label>
+          <input type="text" id="adm-user" placeholder="usuario" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="adm-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="submit-btn" onclick="doLogin()">Entrar</button>
+        <p style="font-size:.75rem;color:#9A8070;margin-top:1rem;text-align:center">Usuário: <strong>admin</strong> · Senha: <strong>labcer2024</strong></p>
+      </div>
+    </div>
+
+    <div id="admin-dashboard" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem">
+        <div>
+          <h2 class="section-title">Painel de Empréstimos</h2>
+          <p class="section-sub">Lab. de Materiais Cerâmicos · UFCA</p>
+        </div>
+        <button onclick="loadDashboard()" style="background:none;border:1px solid var(--cream-dark);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--earth-mid)">↺ Atualizar</button>
+      </div>
+      <div class="stats-bar" id="stats-bar"></div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Empréstimos</h3>
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="setFilter('todos',this)">Todos</button>
+            <button class="filter-tab" onclick="setFilter('ativos',this)">Ativos</button>
+            <button class="filter-tab" onclick="setFilter('atrasados',this)">Atrasados</button>
+            <button class="filter-tab" onclick="setFilter('devolvidos',this)">Devolvidos</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Solicitante</th><th>Telefone</th><th>Material</th>
+                <th>Retirada</th><th>Devolução prevista</th><th>Status</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="emprestimos-tbody"><tr class="loading-row"><td colspan="8">⏳ Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RENOVAR -->
+<div class="modal-overlay" id="modal-renovar">
+  <div class="modal">
+    <h3>Renovar Empréstimo</h3>
+    <p id="modal-renovar-info"></p>
+    <div class="form-group">
+      <label>Nova data de devolução</label>
+      <input type="date" id="modal-nova-data">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-renovar')">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmarRenovacao()">Renovar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEVOLVER -->
+<div class="modal-overlay" id="modal-devolver">
+  <div class="modal">
+    <h3>Confirmar Devolução</h3>
+    <p id="modal-devolver-info"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-devolver')">Cancelar</button>
+      <button class="btn-confirm green" onclick="confirmarDevolucao()">Confirmar devolução</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>Laboratório de Materiais Cerâmicos</strong><br>
+  Departamento de Engenharia de Materiais · Universidade Federal do Cariri — UFCA<br>
+  Coordenadora: Profa. Ana Cândida de Almeida Prado · Técnica: Larissa Karollyne Maia
+</footer>
+
+<script>
+// ─── SUPABASE CONFIG ─────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://jwjnwdgfkmzrrweippse.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp3am53ZGdma216cnJ3ZWlwcHNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4MTk3ODgsImV4cCI6MjA5NTM5NTc4OH0.mMthqGJEr8VxDFxVFqpE7lz17yWHVDu56TdmTKo2dkE';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ─── ESTADO ───────────────────────────────────────────────────────────────
+let isAdmin = false;
+let currentFilter = 'todos';
+let allData = [];
+let activeItemId = null;
+
+// ─── NAVEGAÇÃO ────────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button[id^=nav]').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const nb = document.getElementById('nav-' + page);
+  if (nb) nb.classList.add('active');
+  if (page === 'admin') {
+    if (isAdmin) showDashboard();
+    else document.getElementById('admin-login-area').style.display = '';
+  }
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('adm-user').value.trim();
+  const p = document.getElementById('adm-pass').value;
+  if (u === 'admin' && p === 'labcer2024') {
+    isAdmin = true;
+    document.getElementById('logout-btn').style.display = '';
+    showDashboard();
+  } else {
+    showToast('Usuário ou senha incorretos.', true);
+  }
+}
+
+function doLogout() {
+  isAdmin = false;
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('admin-dashboard').style.display = 'none';
+  document.getElementById('admin-login-area').style.display = '';
+  document.getElementById('adm-user').value = '';
+  document.getElementById('adm-pass').value = '';
+  showPage('home');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────
+function showDashboard() {
+  document.getElementById('admin-login-area').style.display = 'none';
+  document.getElementById('admin-dashboard').style.display = '';
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  document.getElementById('emprestimos-tbody').innerHTML = '<tr class="loading-row"><td colspan="8">⏳ Carregando dados...</td></tr>';
+  const { data, error } = await db.from('emprestimos').select('*').order('created_at', { ascending: false });
+  if (error) { showToast('Erro ao carregar dados: ' + error.message, true); return; }
+  allData = data || [];
+  renderStats();
+  renderTable();
+}
+
+function isLate(item) {
+  if (item.status === 'devolvido') return false;
+  return new Date(item.data_devolucao + 'T23:59:59') < new Date();
+}
+
+function renderStats() {
+  const total = allData.length;
+  const devolvidos = allData.filter(i => i.status === 'devolvido').length;
+  const ativos = allData.filter(i => i.status === 'ativo').length;
+  const atrasados = allData.filter(i => isLate(i)).length;
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-card active-stat"><div class="stat-label">Total de empréstimos</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card active-stat"><div class="stat-label">Em aberto</div><div class="stat-value">${ativos}</div></div>
+    <div class="stat-card ok"><div class="stat-label">Devolvidos</div><div class="stat-value">${devolvidos}</div></div>
+    <div class="stat-card overdue"><div class="stat-label">⚠ Atrasados</div><div class="stat-value">${atrasados}</div></div>`;
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  let filtered = allData;
+  if (currentFilter === 'ativos') filtered = allData.filter(i => i.status === 'ativo' && !isLate(i));
+  if (currentFilter === 'atrasados') filtered = allData.filter(i => isLate(i));
+  if (currentFilter === 'devolvidos') filtered = allData.filter(i => i.status === 'devolvido');
+
+  const tbody = document.getElementById('emprestimos-tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📭</div><p>Nenhum empréstimo nesta categoria.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const late = isLate(item);
+    const rowClass = late ? 'row-late' : '';
+    let badge = '';
+    if (item.status === 'devolvido') badge = '<span class="badge badge-ok">✓ Devolvido</span>';
+    else if (late) badge = '<span class="badge badge-late">⚠ Atrasado</span>';
+    else if (item.renovado) badge = '<span class="badge badge-renewed">↺ Renovado</span>';
+    else badge = '<span class="badge badge-ok">✓ Em dia</span>';
+
+    const acoes = item.status === 'devolvido'
+      ? '<span style="color:#aaa;font-size:.8rem">—</span>'
+      : `<button class="action-btn return-btn" onclick="openDevolver('${item.id}')">Devolvido</button>
+         <button class="action-btn renew-btn" onclick="openRenovar('${item.id}')">Renovar</button>`;
+
+    return `<tr class="${rowClass}">
+      <td style="color:#9A8070">#${item.id}</td>
+      <td><strong>${item.nome}</strong><br><span style="font-size:.75rem;color:#9A8070">${item.categoria||''}</span></td>
+      <td>${item.telefone}</td>
+      <td>${item.material}</td>
+      <td>${fmt(item.data_retirada)}</td>
+      <td>${fmt(item.data_devolucao)}</td>
+      <td>${badge}</td>
+      <td>${acoes}</td>
+    </tr>`;
+  }).join('');
+}
+
+function fmt(iso) {
+  if (!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ─── FORMULÁRIO ───────────────────────────────────────────────────────────
+async function submitForm() {
+  const nome = document.getElementById('f-nome').value.trim();
+  const tel = document.getElementById('f-tel').value.trim();
+  const cat = document.getElementById('f-categoria').value;
+  const material = document.getElementById('f-material').value.trim();
+  const retirada = document.getElementById('f-retirada').value;
+  const devolucao = document.getElementById('f-devolucao').value;
+  const obs = document.getElementById('f-obs').value.trim();
+
+  if (!nome || !tel || !cat || !material || !retirada || !devolucao) {
+    showToast('Preencha todos os campos obrigatórios.', true); return;
+  }
+  if (new Date(devolucao) <= new Date(retirada)) {
+    showToast('A data de devolução deve ser posterior à retirada.', true); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+
+  const { error } = await db.from('emprestimos').insert([{
+    nome, telefone: tel, categoria: cat, material,
+    data_retirada: retirada, data_devolucao: devolucao,
+    observacoes: obs, status: 'ativo', renovado: false
+  }]);
+
+  btn.disabled = false; btn.textContent = 'Enviar Solicitação';
+
+  if (error) { showToast('Erro ao enviar: ' + error.message, true); return; }
+
+  ['f-nome','f-tel','f-material','f-retirada','f-devolucao','f-obs'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-categoria').value = '';
+  document.getElementById('success-msg').style.display = 'block';
+  setTimeout(() => document.getElementById('success-msg').style.display='none', 5000);
+  showToast('Solicitação enviada com sucesso!');
+}
+
+// ─── MODAIS ───────────────────────────────────────────────────────────────
+function openRenovar(id) {
+  activeItemId = id;
+  const item = allData.find(i => i.id == id);
+  document.getElementById('modal-renovar-info').textContent = `Material: ${item.material} — ${item.nome}`;
+  document.getElementById('modal-nova-data').value = item.data_devolucao;
+  document.getElementById('modal-renovar').classList.add('open');
+}
+
+function openDevolver(id) {
+  activeItemId = id;
+  const item = allData.find(i => i.id == id);
+  document.getElementById('modal-devolver-info').textContent = `Confirma devolução de "${item.material}" por ${item.nome}?`;
+  document.getElementById('modal-devolver').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function confirmarRenovacao() {
+  const nova = document.getElementById('modal-nova-data').value;
+  if (!nova) { showToast('Informe a nova data.', true); return; }
+  const item = allData.find(i => i.id == activeItemId);
+  if (new Date(nova) <= new Date(item.data_devolucao)) {
+    showToast('A nova data deve ser posterior à data atual.', true); return;
+  }
+  const { error } = await db.from('emprestimos').update({ data_devolucao: nova, renovado: true }).eq('id', activeItemId);
+  if (error) { showToast('Erro: ' + error.message, true); return; }
+  closeModal('modal-renovar');
+  showToast('Empréstimo renovado com sucesso!');
+  loadDashboard();
+}
+
+async function confirmarDevolucao() {
+  const { error } = await db.from('emprestimos').update({ status: 'devolvido' }).eq('id', activeItemId);
+  if (error) { showToast('Erro: ' + error.message, true); return; }
+  closeModal('modal-devolver');
+  showToast('Devolução registrada!');
+  loadDashboard();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = err ? '#B33A3A' : 'var(--clay)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); });
+});
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('f-retirada').value = today;
+const nw = new Date(); nw.setDate(nw.getDate()+7);
+document.getElementById('f-devolucao').value = nw.toISOString().split('T')[0];
+</script>
+</body>
+</html>
