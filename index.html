@@ -14,6 +14,7 @@
     --green:#3D6B4F;--green-light:#E8F4ED;
     --red:#B33A3A;--red-light:#FDEAEA;
     --amber:#C47F17;--amber-light:#FEF6E4;
+    --blue:#2563EB;--blue-light:#EFF6FF;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--earth);min-height:100vh;}
@@ -55,13 +56,20 @@
   .section-title{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--earth);margin-bottom:.4rem;}
   .section-sub{color:var(--clay);font-size:.85rem;font-weight:500;margin-bottom:2rem;letter-spacing:.04em;}
 
+  /* MATERIAIS CLICÁVEIS */
+  .material-card{background:var(--white);border-radius:16px;padding:1.2rem;box-shadow:0 4px 20px rgba(44,31,20,.08);border:2px solid var(--cream-dark);transition:all .2s;text-align:center;cursor:pointer;}
+  .material-card:hover{border-color:var(--clay);transform:translateY(-3px);box-shadow:0 8px 25px rgba(196,112,58,.2);}
+  .material-card:active{transform:translateY(-1px);}
+  .material-card p{font-size:.85rem;font-weight:600;margin-top:.4rem;}
+  .material-card .mat-hint{font-size:.7rem;color:var(--clay);font-weight:500;margin-top:.2rem;}
+
   /* FORM */
   .form-page{max-width:680px;margin:0 auto;padding:3rem 2rem 4rem;}
   .form-card{background:var(--white);border-radius:20px;padding:2.5rem;box-shadow:0 6px 30px rgba(44,31,20,.1);border:1px solid var(--cream-dark);}
   .form-header{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--cream-dark);}
   .form-header h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--earth);margin-bottom:.4rem;}
   .form-header p{font-size:.85rem;color:#7A6050;}
-  .form-group{margin-bottom:1.4rem;}
+  .form-group{margin-bottom:1.4rem;position:relative;}
   label{display:block;font-size:.82rem;font-weight:600;color:var(--earth-mid);margin-bottom:.5rem;letter-spacing:.03em;text-transform:uppercase;}
   input,select,textarea{width:100%;padding:12px 16px;border:1.5px solid var(--cream-dark);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--earth);background:var(--cream);transition:border-color .2s,box-shadow .2s;outline:none;}
   input:focus,select:focus,textarea:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(196,112,58,.15);background:var(--white);}
@@ -72,11 +80,17 @@
   .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
   .success-msg{display:none;background:var(--green-light);border:1px solid #3D6B4F;border-radius:10px;padding:16px 20px;color:var(--green);font-weight:500;font-size:.9rem;margin-top:1rem;text-align:center;}
 
+  /* AUTOCOMPLETE */
+  .autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--white);border:1.5px solid var(--clay);border-radius:10px;box-shadow:0 8px 24px rgba(44,31,20,.12);z-index:50;max-height:200px;overflow-y:auto;margin-top:2px;}
+  .autocomplete-item{padding:10px 16px;cursor:pointer;font-size:.9rem;transition:background .15s;}
+  .autocomplete-item:hover{background:var(--cream);}
+  .autocomplete-item.selected{background:var(--cream-dark);}
+
   /* ADMIN */
   .admin-page{max-width:1100px;margin:0 auto;padding:3rem 2rem 4rem;}
   .admin-login{max-width:420px;margin:0 auto;background:var(--white);border-radius:20px;padding:2.5rem;box-shadow:0 6px 30px rgba(44,31,20,.1);border:1px solid var(--cream-dark);}
   .admin-login h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.3rem;}
-  .admin-login p{font-size:.85rem;color:#7A6050;margin-bottom:2rem;}
+  .admin-login .login-sub{font-size:.85rem;color:#7A6050;margin-bottom:2rem;}
 
   .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:2rem;}
   .stat-card{background:var(--white);border-radius:14px;padding:1.2rem 1.5rem;border:1px solid var(--cream-dark);box-shadow:0 2px 10px rgba(44,31,20,.06);}
@@ -87,7 +101,7 @@
   .stat-card.ok .stat-value{color:var(--green);}
 
   .table-wrap{background:var(--white);border-radius:16px;border:1px solid var(--cream-dark);overflow:hidden;box-shadow:0 2px 14px rgba(44,31,20,.07);}
-  .table-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--cream-dark);display:flex;justify-content:space-between;align-items:center;background:var(--cream);}
+  .table-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--cream-dark);display:flex;justify-content:space-between;align-items:center;background:var(--cream);flex-wrap:wrap;gap:.5rem;}
   .table-header h3{font-family:'DM Serif Display',serif;font-size:1.1rem;}
   .filter-tabs{display:flex;gap:6px;}
   .filter-tab{padding:6px 14px;border-radius:100px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;background:transparent;color:#7A6050;transition:all .2s;}
@@ -109,6 +123,29 @@
   .action-btn.return-btn{border-color:var(--green);color:var(--green);}
   .action-btn.return-btn:hover{background:var(--green);color:white;}
   .action-btn.renew-btn:hover{background:var(--amber);color:white;border-color:var(--amber);}
+  .action-btn.delete-btn{border-color:#ddd;color:#aaa;padding:5px 8px;}
+  .action-btn.delete-btn:hover{background:var(--red);color:white;border-color:var(--red);}
+
+  /* TABS ADMIN */
+  .admin-tabs{display:flex;gap:8px;margin-bottom:1.5rem;border-bottom:2px solid var(--cream-dark);padding-bottom:0;}
+  .admin-tab{background:none;border:none;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;color:#7A6050;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;}
+  .admin-tab.active{color:var(--clay);border-bottom-color:var(--clay);}
+  .admin-tab-content{display:none;}
+  .admin-tab-content.active{display:block;}
+
+  /* SOLICITAÇÕES ADMIN */
+  .request-card{background:var(--white);border-radius:12px;padding:1.2rem 1.5rem;border:1px solid var(--cream-dark);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+  .request-card h4{font-size:.95rem;font-weight:600;color:var(--earth);}
+  .request-card p{font-size:.8rem;color:#7A6050;margin-top:.2rem;}
+  .request-card .req-actions{display:flex;gap:8px;}
+  .approve-btn{background:var(--green);color:white;border:none;padding:8px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;}
+  .reject-btn{background:none;border:1px solid var(--red);color:var(--red);padding:8px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;}
+  .reject-btn:hover{background:var(--red);color:white;}
+
+  /* CADASTRO ADMIN */
+  .register-card{background:var(--white);border-radius:20px;padding:2rem;box-shadow:0 4px 20px rgba(44,31,20,.08);border:1px solid var(--cream-dark);max-width:480px;margin:0 auto;}
+  .register-card h3{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:.3rem;}
+  .register-card p{font-size:.85rem;color:#7A6050;margin-bottom:1.5rem;}
 
   /* MODAL */
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(44,31,20,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
@@ -121,16 +158,21 @@
   .btn-cancel{background:none;border:1px solid var(--cream-dark);padding:10px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--earth-mid);}
   .btn-confirm{background:var(--clay);color:white;border:none;padding:10px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.875rem;font-weight:600;}
   .btn-confirm.green{background:var(--green);}
+  .btn-confirm.red{background:var(--red);}
 
   footer{background:var(--earth);color:var(--sand);text-align:center;padding:2rem;font-size:.8rem;line-height:1.7;}
   footer strong{color:var(--clay-light);}
 
   .toast{position:fixed;bottom:2rem;right:2rem;background:var(--earth);color:var(--cream);padding:14px 20px;border-radius:12px;font-size:.875rem;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;box-shadow:0 8px 30px rgba(0,0,0,.3);border-left:4px solid var(--clay);max-width:340px;}
   .toast.show{transform:translateY(0);opacity:1;}
-
   .loading-row td{text-align:center;padding:2rem;color:#9A8070;}
   .empty-state{text-align:center;padding:3rem 1rem;color:#9A8070;}
   .empty-state .empty-icon{font-size:3rem;margin-bottom:1rem;}
+
+  /* BADGE ADMIN ROLE */
+  .role-badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:700;margin-left:6px;}
+  .role-badge.superadmin{background:rgba(196,112,58,.2);color:var(--clay);}
+  .role-badge.admin{background:var(--green-light);color:var(--green);}
 
   @media(max-width:600px){.form-row{grid-template-columns:1fr;}.filter-tabs{display:none;}header{padding:0 1rem;}}
 </style>
@@ -182,20 +224,15 @@
         <div class="info-card-icon">📋</div>
         <div class="role">Como funciona</div>
         <h3>Empréstimo Simples</h3>
-        <p>Preencha o formulário com seus dados, o material desejado e as datas. Retire no laboratório e devolva no prazo combinado.</p>
+        <p>Preencha o formulário, informe o material e as datas. Retire no laboratório e devolva no prazo.</p>
       </div>
     </div>
+
     <div style="text-align:center;margin-top:1rem">
       <h2 class="section-title">Materiais disponíveis</h2>
-      <p class="section-sub">Exemplos de itens que podem ser solicitados</p>
+      <p class="section-sub">Clique no material para já iniciar a solicitação</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
-      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">📏</div><p style="font-size:.85rem;font-weight:600">Paquímetro</p></div>
-      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🧪</div><p style="font-size:.85rem;font-weight:600">Pipeta</p></div>
-      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">⚗️</div><p style="font-size:.85rem;font-weight:600">Béquer</p></div>
-      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🔭</div><p style="font-size:.85rem;font-weight:600">Lâmina</p></div>
-      <div class="info-card" style="text-align:center;padding:1.2rem"><div style="font-size:2rem;margin-bottom:.5rem">🧰</div><p style="font-size:.85rem;font-weight:600">Outros equipamentos</p></div>
-    </div>
+    <div id="materiais-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"></div>
   </div>
 </div>
 
@@ -230,7 +267,8 @@
       </div>
       <div class="form-group">
         <label>Material solicitado *</label>
-        <input type="text" id="f-material" placeholder="Ex: Paquímetro digital (1 unidade)">
+        <input type="text" id="f-material" placeholder="Ex: Paquímetro digital (1 unidade)" autocomplete="off" oninput="onMaterialInput()" onblur="hideAutocomplete()" onfocus="onMaterialInput()">
+        <div class="autocomplete-list" id="autocomplete-list" style="display:none"></div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -255,52 +293,81 @@
 <!-- ADMIN -->
 <div id="page-admin" class="page">
   <div class="admin-page">
+
+    <!-- LOGIN -->
     <div id="admin-login-area">
       <div class="admin-login">
         <h2>Área Administrativa</h2>
-        <p>Acesso restrito ao responsável pelo controle de empréstimos.</p>
+        <p class="login-sub">Acesso restrito ao responsável pelo controle de empréstimos.</p>
         <div class="form-group">
           <label>Usuário</label>
-          <input type="text" id="adm-user" placeholder="usuario" autocomplete="off">
+          <input type="text" id="adm-user" placeholder="usuário" autocomplete="off">
         </div>
         <div class="form-group">
           <label>Senha</label>
           <input type="password" id="adm-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
         </div>
         <button class="submit-btn" onclick="doLogin()">Entrar</button>
-        <p style="font-size:.75rem;color:#9A8070;margin-top:1rem;text-align:center">Usuário: <strong>admin</strong> · Senha: <strong>labcer2024</strong></p>
+        <p style="font-size:.75rem;color:#9A8070;margin-top:1rem;text-align:center">
+          Não tem acesso? <a href="#" onclick="showRegisterForm()" style="color:var(--clay);font-weight:600">Solicitar cadastro</a>
+        </p>
       </div>
     </div>
 
+    <!-- DASHBOARD -->
     <div id="admin-dashboard" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
         <div>
           <h2 class="section-title">Painel de Empréstimos</h2>
-          <p class="section-sub">Lab. de Materiais Cerâmicos · UFCA</p>
+          <p class="section-sub" id="admin-welcome">Lab. de Materiais Cerâmicos · UFCA</p>
         </div>
         <button onclick="loadDashboard()" style="background:none;border:1px solid var(--cream-dark);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--earth-mid)">↺ Atualizar</button>
       </div>
-      <div class="stats-bar" id="stats-bar"></div>
-      <div class="table-wrap">
-        <div class="table-header">
-          <h3>Empréstimos</h3>
-          <div class="filter-tabs">
-            <button class="filter-tab active" onclick="setFilter('todos',this)">Todos</button>
-            <button class="filter-tab" onclick="setFilter('ativos',this)">Ativos</button>
-            <button class="filter-tab" onclick="setFilter('atrasados',this)">Atrasados</button>
-            <button class="filter-tab" onclick="setFilter('devolvidos',this)">Devolvidos</button>
+
+      <!-- TABS -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('emprestimos',this)">📋 Empréstimos</button>
+        <button class="admin-tab" onclick="switchTab('admins',this)" id="tab-admins" style="display:none">👥 Administradores</button>
+      </div>
+
+      <!-- TAB EMPRÉSTIMOS -->
+      <div class="admin-tab-content active" id="tab-content-emprestimos">
+        <div class="stats-bar" id="stats-bar"></div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Empréstimos</h3>
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="setFilter('todos',this)">Todos</button>
+              <button class="filter-tab" onclick="setFilter('ativos',this)">Ativos</button>
+              <button class="filter-tab" onclick="setFilter('atrasados',this)">Atrasados</button>
+              <button class="filter-tab" onclick="setFilter('devolvidos',this)">Devolvidos</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Solicitante</th><th>Telefone</th><th>Material</th>
+                  <th>Retirada</th><th>Devolução prevista</th><th>Status</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="emprestimos-tbody"><tr class="loading-row"><td colspan="8">⏳ Carregando...</td></tr></tbody>
+            </table>
           </div>
         </div>
-        <div style="overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Solicitante</th><th>Telefone</th><th>Material</th>
-                <th>Retirada</th><th>Devolução prevista</th><th>Status</th><th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="emprestimos-tbody"><tr class="loading-row"><td colspan="8">⏳ Carregando...</td></tr></tbody>
-          </table>
+      </div>
+
+      <!-- TAB ADMINS (apenas superadmin) -->
+      <div class="admin-tab-content" id="tab-content-admins">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex-wrap:wrap">
+          <div>
+            <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:1rem">Solicitações pendentes</h3>
+            <div id="pending-requests"><p style="color:#9A8070;font-size:.9rem">Nenhuma solicitação pendente.</p></div>
+          </div>
+          <div>
+            <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:1rem">Admins ativos</h3>
+            <div id="active-admins"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -335,6 +402,46 @@
   </div>
 </div>
 
+<!-- MODAL EXCLUIR -->
+<div class="modal-overlay" id="modal-excluir">
+  <div class="modal">
+    <h3>Excluir registro</h3>
+    <p id="modal-excluir-info">Tem certeza? Esta ação não pode ser desfeita.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-excluir')">Cancelar</button>
+      <button class="btn-confirm red" onclick="confirmarExclusao()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO ADMIN -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <h3>Solicitar acesso administrativo</h3>
+    <p>Preencha os dados abaixo. O admin principal irá aprovar seu acesso.</p>
+    <div class="form-group">
+      <label>Nome completo</label>
+      <input type="text" id="reg-nome" placeholder="Seu nome">
+    </div>
+    <div class="form-group">
+      <label>Usuário desejado</label>
+      <input type="text" id="reg-user" placeholder="Ex: larissa" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="reg-pass" placeholder="••••••">
+    </div>
+    <div class="form-group">
+      <label>Motivo / cargo</label>
+      <input type="text" id="reg-motivo" placeholder="Ex: Técnica responsável pelo laboratório">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-register')">Cancelar</button>
+      <button class="btn-confirm" onclick="submitRegister()">Enviar solicitação</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <footer>
@@ -344,19 +451,105 @@
 </footer>
 
 <script>
-// ─── SUPABASE CONFIG ─────────────────────────────────────────────────────
+// ─── SUPABASE ─────────────────────────────────────────────────
 const SUPABASE_URL = 'https://jwjnwdgfkmzrrweippse.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp3am53ZGdma216cnJ3ZWlwcHNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4MTk3ODgsImV4cCI6MjA5NTM5NTc4OH0.mMthqGJEr8VxDFxVFqpE7lz17yWHVDu56TdmTKo2dkE';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ─── ESTADO ───────────────────────────────────────────────────────────────
-let isAdmin = false;
+// ─── ESTADO ───────────────────────────────────────────────────
+let currentAdmin = null; // { username, nome, role: 'superadmin'|'admin' }
 let currentFilter = 'todos';
 let allData = [];
 let activeItemId = null;
+let materialHistory = JSON.parse(localStorage.getItem('labcer_materials') || '[]');
 
-// ─── NAVEGAÇÃO ────────────────────────────────────────────────────────────
+// Materiais fixos da home
+const MATERIAIS_FIXOS = [
+  { icon: '📏', nome: 'Paquímetro' },
+  { icon: '🧪', nome: 'Pipeta' },
+  { icon: '⚗️', nome: 'Béquer' },
+  { icon: '🔭', nome: 'Lâmina' },
+  { icon: '🧫', nome: 'Placa de Petri' },
+  { icon: '🧲', nome: 'Espátula' },
+  { icon: '🧰', nome: 'Outros equipamentos' },
+];
+
+// Admins hardcoded (superadmin principal)
+const SUPER_ADMIN = { username: 'admin', senha: 'labcer2024', nome: 'Administrador Principal', role: 'superadmin' };
+
+// Admins aprovados ficam no localStorage
+function getAdmins() {
+  return JSON.parse(localStorage.getItem('labcer_admins') || '[]');
+}
+function saveAdmins(list) {
+  localStorage.setItem('labcer_admins', JSON.stringify(list));
+}
+function getPending() {
+  return JSON.parse(localStorage.getItem('labcer_pending') || '[]');
+}
+function savePending(list) {
+  localStorage.setItem('labcer_pending', JSON.stringify(list));
+}
+
+// ─── MATERIAIS GRID ───────────────────────────────────────────
+function renderMateriaisGrid() {
+  const grid = document.getElementById('materiais-grid');
+  grid.innerHTML = MATERIAIS_FIXOS.map(m => `
+    <div class="material-card" onclick="selectMaterial('${m.nome}')">
+      <div style="font-size:2rem">${m.icon}</div>
+      <p>${m.nome}</p>
+      <span class="mat-hint">Clique para solicitar</span>
+    </div>`).join('');
+}
+
+function selectMaterial(nome) {
+  showPage('solicitar');
+  setTimeout(() => {
+    document.getElementById('f-material').value = nome;
+    document.getElementById('f-nome').focus();
+  }, 100);
+}
+
+// ─── AUTOCOMPLETE ─────────────────────────────────────────────
+function onMaterialInput() {
+  const val = document.getElementById('f-material').value.toLowerCase();
+  const list = document.getElementById('autocomplete-list');
+
+  // Combina fixos + histórico
+  const allMaterials = [...new Set([
+    ...MATERIAIS_FIXOS.map(m => m.nome),
+    ...materialHistory
+  ])];
+
+  const filtered = allMaterials.filter(m => m.toLowerCase().includes(val) && m.toLowerCase() !== val);
+
+  if (filtered.length === 0) { list.style.display = 'none'; return; }
+
+  list.style.display = 'block';
+  list.innerHTML = filtered.map(m =>
+    `<div class="autocomplete-item" onmousedown="pickMaterial('${m}')">${m}</div>`
+  ).join('');
+}
+
+function pickMaterial(nome) {
+  document.getElementById('f-material').value = nome;
+  document.getElementById('autocomplete-list').style.display = 'none';
+}
+
+function hideAutocomplete() {
+  setTimeout(() => document.getElementById('autocomplete-list').style.display = 'none', 150);
+}
+
+function saveMaterialToHistory(nome) {
+  if (!materialHistory.includes(nome)) {
+    materialHistory.unshift(nome);
+    if (materialHistory.length > 50) materialHistory = materialHistory.slice(0, 50);
+    localStorage.setItem('labcer_materials', JSON.stringify(materialHistory));
+  }
+}
+
+// ─── NAVEGAÇÃO ────────────────────────────────────────────────
 function showPage(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('nav button[id^=nav]').forEach(b => b.classList.remove('active'));
@@ -364,39 +557,109 @@ function showPage(page) {
   const nb = document.getElementById('nav-' + page);
   if (nb) nb.classList.add('active');
   if (page === 'admin') {
-    if (isAdmin) showDashboard();
+    if (currentAdmin) showDashboard();
     else document.getElementById('admin-login-area').style.display = '';
   }
 }
 
-// ─── AUTH ─────────────────────────────────────────────────────────────────
+// ─── AUTH ─────────────────────────────────────────────────────
 function doLogin() {
   const u = document.getElementById('adm-user').value.trim();
   const p = document.getElementById('adm-pass').value;
-  if (u === 'admin' && p === 'labcer2024') {
-    isAdmin = true;
-    document.getElementById('logout-btn').style.display = '';
-    showDashboard();
-  } else {
-    showToast('Usuário ou senha incorretos.', true);
+
+  // Verifica superadmin
+  if (u === SUPER_ADMIN.username && p === SUPER_ADMIN.senha) {
+    currentAdmin = SUPER_ADMIN;
+    afterLogin();
+    return;
   }
+
+  // Verifica admins aprovados
+  const admins = getAdmins();
+  const found = admins.find(a => a.username === u && a.senha === p);
+  if (found) {
+    currentAdmin = { ...found, role: 'admin' };
+    afterLogin();
+    return;
+  }
+
+  showToast('Usuário ou senha incorretos.', true);
+}
+
+function afterLogin() {
+  document.getElementById('logout-btn').style.display = '';
+  document.getElementById('adm-user').value = '';
+  document.getElementById('adm-pass').value = '';
+  showDashboard();
 }
 
 function doLogout() {
-  isAdmin = false;
+  currentAdmin = null;
   document.getElementById('logout-btn').style.display = 'none';
   document.getElementById('admin-dashboard').style.display = 'none';
   document.getElementById('admin-login-area').style.display = '';
-  document.getElementById('adm-user').value = '';
-  document.getElementById('adm-pass').value = '';
   showPage('home');
 }
 
-// ─── DASHBOARD ────────────────────────────────────────────────────────────
+function showRegisterForm() {
+  document.getElementById('modal-register').classList.add('open');
+}
+
+async function submitRegister() {
+  const nome = document.getElementById('reg-nome').value.trim();
+  const user = document.getElementById('reg-user').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const motivo = document.getElementById('reg-motivo').value.trim();
+
+  if (!nome || !user || !pass) { showToast('Preencha todos os campos.', true); return; }
+
+  // Verifica se usuário já existe
+  const admins = getAdmins();
+  if (user === SUPER_ADMIN.username || admins.find(a => a.username === user)) {
+    showToast('Este usuário já existe.', true); return;
+  }
+
+  const pending = getPending();
+  if (pending.find(p => p.username === user)) {
+    showToast('Já existe uma solicitação pendente com este usuário.', true); return;
+  }
+
+  pending.push({ id: Date.now(), nome, username: user, senha: pass, motivo, data: new Date().toISOString() });
+  savePending(pending);
+
+  closeModal('modal-register');
+  document.getElementById('reg-nome').value = '';
+  document.getElementById('reg-user').value = '';
+  document.getElementById('reg-pass').value = '';
+  document.getElementById('reg-motivo').value = '';
+  showToast('Solicitação enviada! Aguarde aprovação do administrador.');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────
 function showDashboard() {
   document.getElementById('admin-login-area').style.display = 'none';
   document.getElementById('admin-dashboard').style.display = '';
+
+  // Mostrar aba de admins só para superadmin
+  const tabAdmins = document.getElementById('tab-admins');
+  if (currentAdmin.role === 'superadmin') {
+    tabAdmins.style.display = '';
+  } else {
+    tabAdmins.style.display = 'none';
+  }
+
+  document.getElementById('admin-welcome').textContent =
+    `${currentAdmin.nome} · ${currentAdmin.role === 'superadmin' ? 'Super Admin' : 'Administrador'}`;
+
   loadDashboard();
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-content-' + tab).classList.add('active');
+  if (tab === 'admins') renderAdminsTab();
 }
 
 async function loadDashboard() {
@@ -419,7 +682,7 @@ function renderStats() {
   const ativos = allData.filter(i => i.status === 'ativo').length;
   const atrasados = allData.filter(i => isLate(i)).length;
   document.getElementById('stats-bar').innerHTML = `
-    <div class="stat-card active-stat"><div class="stat-label">Total de empréstimos</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card active-stat"><div class="stat-label">Total</div><div class="stat-value">${total}</div></div>
     <div class="stat-card active-stat"><div class="stat-label">Em aberto</div><div class="stat-value">${ativos}</div></div>
     <div class="stat-card ok"><div class="stat-label">Devolvidos</div><div class="stat-value">${devolvidos}</div></div>
     <div class="stat-card overdue"><div class="stat-label">⚠ Atrasados</div><div class="stat-value">${atrasados}</div></div>`;
@@ -454,9 +717,10 @@ function renderTable() {
     else badge = '<span class="badge badge-ok">✓ Em dia</span>';
 
     const acoes = item.status === 'devolvido'
-      ? '<span style="color:#aaa;font-size:.8rem">—</span>'
+      ? `<button class="action-btn delete-btn" title="Excluir registro" onclick="openExcluir('${item.id}')">✕</button>`
       : `<button class="action-btn return-btn" onclick="openDevolver('${item.id}')">Devolvido</button>
-         <button class="action-btn renew-btn" onclick="openRenovar('${item.id}')">Renovar</button>`;
+         <button class="action-btn renew-btn" onclick="openRenovar('${item.id}')">Renovar</button>
+         <button class="action-btn delete-btn" title="Excluir registro" onclick="openExcluir('${item.id}')">✕</button>`;
 
     return `<tr class="${rowClass}">
       <td style="color:#9A8070">#${item.id}</td>
@@ -477,7 +741,75 @@ function fmt(iso) {
   return `${d}/${m}/${y}`;
 }
 
-// ─── FORMULÁRIO ───────────────────────────────────────────────────────────
+// ─── ABA ADMINS ───────────────────────────────────────────────
+function renderAdminsTab() {
+  // Pendentes
+  const pending = getPending();
+  const pendDiv = document.getElementById('pending-requests');
+  if (pending.length === 0) {
+    pendDiv.innerHTML = '<p style="color:#9A8070;font-size:.9rem">Nenhuma solicitação pendente.</p>';
+  } else {
+    pendDiv.innerHTML = pending.map(p => `
+      <div class="request-card">
+        <div>
+          <h4>${p.nome} <span style="color:#9A8070;font-weight:400">(@${p.username})</span></h4>
+          <p>${p.motivo || ''} · ${new Date(p.data).toLocaleDateString('pt-BR')}</p>
+        </div>
+        <div class="req-actions">
+          <button class="approve-btn" onclick="approveAdmin(${p.id})">✓ Aprovar</button>
+          <button class="reject-btn" onclick="rejectAdmin(${p.id})">✕ Recusar</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Ativos
+  const admins = getAdmins();
+  const activeDiv = document.getElementById('active-admins');
+  const allAdmins = [
+    { nome: SUPER_ADMIN.nome, username: SUPER_ADMIN.username, role: 'superadmin' },
+    ...admins.map(a => ({ ...a, role: 'admin' }))
+  ];
+  activeDiv.innerHTML = allAdmins.map(a => `
+    <div class="request-card">
+      <div>
+        <h4>${a.nome} <span class="role-badge ${a.role}">${a.role === 'superadmin' ? 'Super Admin' : 'Admin'}</span></h4>
+        <p>@${a.username}</p>
+      </div>
+      ${a.role !== 'superadmin' ? `<button class="reject-btn" onclick="removeAdmin('${a.username}')">Remover</button>` : ''}
+    </div>`).join('');
+}
+
+function approveAdmin(id) {
+  const pending = getPending();
+  const idx = pending.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  const newAdmin = pending.splice(idx, 1)[0];
+  savePending(pending);
+  const admins = getAdmins();
+  admins.push({ nome: newAdmin.nome, username: newAdmin.username, senha: newAdmin.senha, motivo: newAdmin.motivo });
+  saveAdmins(admins);
+  showToast(`${newAdmin.nome} aprovado com sucesso!`);
+  renderAdminsTab();
+}
+
+function rejectAdmin(id) {
+  const pending = getPending();
+  const idx = pending.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  pending.splice(idx, 1);
+  savePending(pending);
+  showToast('Solicitação recusada.');
+  renderAdminsTab();
+}
+
+function removeAdmin(username) {
+  const admins = getAdmins().filter(a => a.username !== username);
+  saveAdmins(admins);
+  showToast('Admin removido.');
+  renderAdminsTab();
+}
+
+// ─── FORMULÁRIO ───────────────────────────────────────────────
 async function submitForm() {
   const nome = document.getElementById('f-nome').value.trim();
   const tel = document.getElementById('f-tel').value.trim();
@@ -507,6 +839,8 @@ async function submitForm() {
 
   if (error) { showToast('Erro ao enviar: ' + error.message, true); return; }
 
+  saveMaterialToHistory(material);
+
   ['f-nome','f-tel','f-material','f-retirada','f-devolucao','f-obs'].forEach(id => document.getElementById(id).value='');
   document.getElementById('f-categoria').value = '';
   document.getElementById('success-msg').style.display = 'block';
@@ -514,7 +848,7 @@ async function submitForm() {
   showToast('Solicitação enviada com sucesso!');
 }
 
-// ─── MODAIS ───────────────────────────────────────────────────────────────
+// ─── MODAIS ───────────────────────────────────────────────────
 function openRenovar(id) {
   activeItemId = id;
   const item = allData.find(i => i.id == id);
@@ -530,6 +864,13 @@ function openDevolver(id) {
   document.getElementById('modal-devolver').classList.add('open');
 }
 
+function openExcluir(id) {
+  activeItemId = id;
+  const item = allData.find(i => i.id == id);
+  document.getElementById('modal-excluir-info').textContent = `Excluir o registro de "${item.material}" por ${item.nome}? Esta ação não pode ser desfeita.`;
+  document.getElementById('modal-excluir').classList.add('open');
+}
+
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 async function confirmarRenovacao() {
@@ -542,7 +883,7 @@ async function confirmarRenovacao() {
   const { error } = await db.from('emprestimos').update({ data_devolucao: nova, renovado: true }).eq('id', activeItemId);
   if (error) { showToast('Erro: ' + error.message, true); return; }
   closeModal('modal-renovar');
-  showToast('Empréstimo renovado com sucesso!');
+  showToast('Empréstimo renovado!');
   loadDashboard();
 }
 
@@ -554,7 +895,15 @@ async function confirmarDevolucao() {
   loadDashboard();
 }
 
-// ─── TOAST ────────────────────────────────────────────────────────────────
+async function confirmarExclusao() {
+  const { error } = await db.from('emprestimos').delete().eq('id', activeItemId);
+  if (error) { showToast('Erro ao excluir: ' + error.message, true); return; }
+  closeModal('modal-excluir');
+  showToast('Registro excluído.');
+  loadDashboard();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────
 function showToast(msg, err=false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -563,7 +912,7 @@ function showToast(msg, err=false) {
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// ─── INIT ─────────────────────────────────────────────────────────────────
+// ─── INIT ─────────────────────────────────────────────────────
 document.querySelectorAll('.modal-overlay').forEach(m => {
   m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); });
 });
@@ -571,6 +920,8 @@ const today = new Date().toISOString().split('T')[0];
 document.getElementById('f-retirada').value = today;
 const nw = new Date(); nw.setDate(nw.getDate()+7);
 document.getElementById('f-devolucao').value = nw.toISOString().split('T')[0];
+
+renderMateriaisGrid();
 </script>
 </body>
 </html>
