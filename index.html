@@ -204,8 +204,7 @@
     <div class="hero-actions">
       <button class="btn-primary" onclick="showPage('solicitar')">Solicitar Empréstimo</button>
       <button class="btn-secondary" onclick="document.getElementById('sobre').scrollIntoView({behavior:'smooth'})">Saiba mais</button>
-    </div>
-  </div>
+    </div>  </div>
   <div class="info-section" id="sobre">
     <div class="info-grid">
       <div class="info-card">
@@ -265,10 +264,16 @@
           </select>
         </div>
       </div>
-      <div class="form-group">
-        <label>Material solicitado *</label>
-        <input type="text" id="f-material" placeholder="Ex: Paquímetro digital (1 unidade)" autocomplete="off" oninput="onMaterialInput()" onblur="hideAutocomplete()" onfocus="onMaterialInput()">
-        <div class="autocomplete-list" id="autocomplete-list" style="display:none"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Material solicitado *</label>
+          <input type="text" id="f-material" placeholder="Ex: Paquímetro digital" autocomplete="off" oninput="onMaterialInput()" onblur="hideAutocomplete()" onfocus="onMaterialInput()">
+          <div class="autocomplete-list" id="autocomplete-list" style="display:none"></div>
+        </div>
+        <div class="form-group">
+          <label>Quantidade *</label>
+          <input type="number" id="f-qtd" placeholder="Ex: 1" min="1" value="1" style="max-width:100%">
+        </div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -814,12 +819,14 @@ async function submitForm() {
   const nome = document.getElementById('f-nome').value.trim();
   const tel = document.getElementById('f-tel').value.trim();
   const cat = document.getElementById('f-categoria').value;
-  const material = document.getElementById('f-material').value.trim();
+  const materialBase = document.getElementById('f-material').value.trim();
+  const qtd = parseInt(document.getElementById('f-qtd').value) || 1;
+  const material = qtd > 1 ? `${materialBase} (${qtd} unidades)` : `${materialBase} (1 unidade)`;
   const retirada = document.getElementById('f-retirada').value;
   const devolucao = document.getElementById('f-devolucao').value;
   const obs = document.getElementById('f-obs').value.trim();
 
-  if (!nome || !tel || !cat || !material || !retirada || !devolucao) {
+  if (!nome || !tel || !cat || !materialBase || !retirada || !devolucao) {
     showToast('Preencha todos os campos obrigatórios.', true); return;
   }
   if (new Date(devolucao) <= new Date(retirada)) {
@@ -842,6 +849,7 @@ async function submitForm() {
   saveMaterialToHistory(material);
 
   ['f-nome','f-tel','f-material','f-retirada','f-devolucao','f-obs'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-qtd').value = '1';
   document.getElementById('f-categoria').value = '';
   document.getElementById('success-msg').style.display = 'block';
   setTimeout(() => document.getElementById('success-msg').style.display='none', 5000);
@@ -896,7 +904,8 @@ async function confirmarDevolucao() {
 }
 
 async function confirmarExclusao() {
-  const { error } = await db.from('emprestimos').delete().eq('id', activeItemId);
+  const idNum = parseInt(activeItemId, 10);
+  const { error, data } = await db.from('emprestimos').delete().eq('id', idNum).select();
   if (error) { showToast('Erro ao excluir: ' + error.message, true); return; }
   closeModal('modal-excluir');
   showToast('Registro excluído.');
